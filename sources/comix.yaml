@@ -101,6 +101,7 @@ chapters:
             volume: ch.volume ? String(ch.volume) : '',
             title: ch.name || ch.title || '',
             url: ch.url || ('/chapters/' + cid),
+            released_at: ch.createdAtFormatted || '',
             group: groupName,
             is_official: isOfficial,
             language: ch.language || 'en'
@@ -122,6 +123,10 @@ chapters:
     json_path: url
     filters:
       - name: url_resolve
+  released_at:
+    json_path: released_at
+    filters:
+      - name: parse_date
   group:
     json_path: group
   is_official_json_path: is_official
@@ -170,5 +175,3 @@ pages:
       })()
   mode: json
   list_json_path: pages
-  image_headers:
-    Referer: "{{base_url}}/"
