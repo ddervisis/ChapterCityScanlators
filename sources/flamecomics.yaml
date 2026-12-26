@@ -1,0 +1,60 @@
+schema_version: 1
+id: flamecomics
+name: Flame Comics
+base_url: https://flamecomics.xyz
+preset: nextjs_json
+language: en
+nsfw: false
+rate_limit_ms: 800
+use_flaresolverr: false
+
+search:
+  request:
+    method: GET
+    path: "/browse"
+  mode: next_data
+  list_json_path: "props.pageProps.series"
+  title:
+    json_path: "title"
+    filters:
+      - name: trim
+  url:
+    json_path: "series_id"
+    filters:
+      - name: trim
+      - name: regex_replace
+        pattern: "^(.+)$"
+        replace: "https://flamecomics.xyz/series/$1"
+  slug:
+    json_path: "series_id"
+
+chapters:
+  request:
+    method: GET
+    path: "{{series_url}}"
+  mode: html
+  list_selector: "a[class*='chapterWrapper']"
+  number:
+    selector: "p[data-size='md']"
+    filters:
+      - name: trim
+      - name: parse_chapter_number
+  url:
+    attr: href
+    filters:
+      - name: url_resolve
+  released_at:
+    selector: "p[data-size='xs']"
+    filters:
+      - name: trim
+      - name: parse_date
+
+pages:
+  request:
+    method: GET
+    path: "{{chapter_url}}"
+  mode: html
+  image_selector: "img[src^='https://cdn.flamecomics.xyz/uploads/images/series/'][style*='display:block']"
+  image_attr: src
+  image_headers:
+    Referer: "https://flamecomics.xyz/"

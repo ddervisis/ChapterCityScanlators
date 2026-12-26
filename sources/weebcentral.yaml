@@ -1,0 +1,69 @@
+schema_version: 1
+id: weebcentral
+name: Weeb Central
+base_url: https://weebcentral.com
+preset: generic_html
+language: en
+nsfw: false
+rate_limit_ms: 800
+use_flaresolverr: false
+
+search:
+  request:
+    method: GET
+    path: "/search/data?text={{query}}&display_mode=Full+Display"
+  mode: html
+  list_selector: "article.bg-base-300"
+  title:
+    selector: "a.link-hover"
+    filters:
+      - name: trim
+  url:
+    selector: "a[href*='/series/']"
+    attr: href
+    filters:
+      - name: trim
+      - name: regex_replace
+        pattern: "^(https?://[^/]+/series/[^/]+).*$"
+        replace: "$1/full-chapter-list"
+  cover:
+    selector: "img"
+    attr: src
+    filters:
+      - name: url_resolve
+
+chapters:
+  request:
+    method: GET
+    path: "{{series_url}}"
+  mode: html
+  list_selector: "a[href*='/chapters/']"
+  number:
+    selector: "span.grow > span:first-child"
+    filters:
+      - name: trim
+      - name: parse_chapter_number
+  title:
+    selector: "span.grow > span:first-child"
+    filters:
+      - name: trim
+  url:
+    attr: href
+    filters:
+      - name: url_resolve
+  released_at:
+    selector: "time"
+    attr: datetime
+    filters:
+      - name: parse_date
+  is_official_selector: "img[src*='chapter-badge-official']"
+
+pages:
+  request:
+    method: GET
+    path: "{{chapter_url}}/images?is_prev=False&current_page=1&reading_style=long_strip"
+  mode: html
+  image_selector: "section#chapter-images img"
+  image_attr: src
+  image_headers:
+    Referer: "https://weebcentral.com/"

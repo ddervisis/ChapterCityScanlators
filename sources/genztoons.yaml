@@ -1,0 +1,66 @@
+schema_version: 1
+id: genztoons
+name: Genz Toon
+base_url: https://genztoons.net
+preset: generic_html
+language: en
+nsfw: false
+rate_limit_ms: 800
+use_flaresolverr: false
+
+search:
+  request:
+    method: GET
+    path: "/?_ajax=suggest&q={{query}}"
+  mode: json
+  list_json_path: "items"
+  title:
+    json_path: "title"
+    filters:
+      - name: trim
+  url:
+    json_path: "url"
+    filters:
+      - name: trim
+      - name: regex_replace
+        pattern: "^/(.+)$"
+        replace: "https://genztoons.net/?_chapters_html=1&series_slug=$1"
+  cover:
+    json_path: "cover"
+
+chapters:
+  request:
+    method: GET
+    path: "{{series_url}}"
+  mode: html
+  html_json_path: "rows_html"
+  list_selector: "a.chapter-row[data-ch-locked='0']"
+  number:
+    attr: data-ch-label
+    filters:
+      - name: trim
+      - name: parse_chapter_number
+  title:
+    selector: ".ch-title-full"
+    filters:
+      - name: trim
+  url:
+    attr: href
+    filters:
+      - name: url_resolve
+  released_at:
+    selector: ".ch-date-extra:last-child"
+    filters:
+      - name: trim
+      - name: parse_date
+
+pages:
+  request:
+    method: GET
+    path: "{{chapter_url}}"
+  mode: html
+  image_selector: "img.reader-page"
+  image_attr: src
+  image_fallback_attr: data-src
+  image_headers:
+    Referer: "https://genztoons.net/"

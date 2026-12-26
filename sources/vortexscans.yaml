@@ -1,0 +1,60 @@
+schema_version: 1
+id: vortexscans
+name: Vortex Scans
+base_url: https://vortexscans.org
+preset: generic_html
+language: en
+nsfw: false
+rate_limit_ms: 800
+use_flaresolverr: false
+
+search:
+  request:
+    method: GET
+    path: "https://api.vortexscans.org/api/query?searchTerm={{query}}&perPage=20"
+  mode: json
+  list_json_path: "posts"
+  title:
+    json_path: "postTitle"
+    filters:
+      - name: trim
+  url:
+    json_path: "slug"
+    filters:
+      - name: trim
+      - name: regex_replace
+        pattern: "^(.+)$"
+        replace: "https://vortexscans.org/series/$1"
+  slug:
+    json_path: "slug"
+  cover:
+    json_path: "featuredImage"
+
+chapters:
+  request:
+    method: GET
+    path: "{{series_url}}"
+  mode: html
+  list_selector: "a[href*='/chapter-'][class*='justify-between']"
+  number:
+    selector: "span.font-medium"
+    filters:
+      - name: trim
+      - name: parse_chapter_number
+  title:
+    selector: "div.line-clamp-1"
+    filters:
+      - name: trim
+  url:
+    attr: href
+    filters:
+      - name: url_resolve
+
+pages:
+  request:
+    method: GET
+    path: "{{chapter_url}}"
+  mode: regex
+  regex: '(https://storage\.vortexscans\.org/upload/series/[^"&''\\\s]+/page-[^"&''\\\s]+)'
+  image_headers:
+    Referer: "https://vortexscans.org/"

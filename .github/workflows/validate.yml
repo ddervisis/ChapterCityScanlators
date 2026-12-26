@@ -1,0 +1,29 @@
+name: Validate Manifest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check YAML size limits (<= 256 KiB)
+        run: |
+          for f in sources/*.yaml sources/*.yml; do
+            [ -e "$f" ] || continue
+            size=$(wc -c < "$f")
+            if [ "$size" -gt 262144 ]; then
+              echo "error: $f is ${size} bytes (exceeds 262144 byte cap)" >&2
+              exit 1
+            fi
+          done
+
+      - name: Verify manifest.json is up to date and valid JSON
+        run: |
+          ./scripts/build-manifest.sh
+          jq empty manifest.json
+          git diff --exit-code manifest.json

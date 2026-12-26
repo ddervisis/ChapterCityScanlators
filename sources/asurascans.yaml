@@ -1,0 +1,68 @@
+schema_version: 1
+id: asurascans
+name: Asura Scans
+base_url: https://asurascans.com
+preset: generic_html
+language: en
+nsfw: false
+rate_limit_ms: 800
+use_flaresolverr: true
+headers:
+  User-Agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+  Accept-Language: "en-US,en;q=0.9"
+
+search:
+  request:
+    method: GET
+    path: "/browse?search={{query}}"
+  mode: html
+  list_selector: "div.series-card"
+  title:
+    selector: "h3"
+    filters:
+      - name: trim
+  url:
+    selector: "a[href^='/comics/']"
+    attr: href
+    filters:
+      - name: url_resolve
+  cover:
+    selector: "img"
+    attr: src
+    filters:
+      - name: url_resolve
+
+chapters:
+  request:
+    method: GET
+    path: "{{series_url}}"
+  mode: html
+  list_selector: "a[href*='/chapter/'][data-astro-prefetch]"
+  number:
+    selector: "span.font-medium"
+    filters:
+      - name: trim
+      - name: parse_chapter_number
+  title:
+    selector: "span.truncate"
+    filters:
+      - name: trim
+  url:
+    attr: href
+    filters:
+      - name: url_resolve
+  released_at:
+    selector: "div.text-right span"
+    filters:
+      - name: trim
+      - name: parse_date
+
+pages:
+  request:
+    method: GET
+    path: "{{chapter_url}}"
+  mode: regex
+  regex: '(https://cdn\.asurascans\.com/asura-images/chapters/[^"&''\\\s]+)'
+  image_headers:
+    Referer: "https://asurascans.com/"

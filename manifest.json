@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "definitions": [
+    {
+      "id": "asurascans",
+      "name": "Asura Scans",
+      "version": "1.0.0",
+      "language": "en",
+      "nsfw": false,
+      "base_url": "https://asurascans.com",
+      "preset": "generic_html",
+      "url": "sources/asurascans.yaml",
+      "sha256": "6fb0ef10e41a03f8f51ce044bcf6dcc8d0eb4625f1cb938246649ee9095c275f"
+    },
+    {
+      "id": "comix",
+      "name": "Comix",
+      "version": "1.0.0",
+      "language": "en",
+      "nsfw": false,
+      "base_url": "https://comix.li",
+      "preset": "generic_json",
+      "url": "sources/comix.yaml",
+      "sha256": "f9015aa41e441f0a67546c9fe4efb0ae5f3659c9db3be6d76367a5dd04eff21b"
+    },
+    {
+      "id": "demonicscans",
+      "name": "Demonic Scans",
+      "version": "1.0.0",
+      "language": "en",
+      "nsfw": false,
+      "base_url": "https://demonicscans.org",
+      "preset": "generic_html",
+      "url": "sources/demonicscans.yaml",
+      "sha256": "968139be636751c30ed5804a8a74a90b398b17f1d87b1ba1b360cb7e08d70ece"
+    },
+    {
+      "id": "flamecomics",
+      "name": "Flame Comics",
+      "version": "1.0.0",
+      "language": "en",
+      "nsfw": false,
+      "base_url": "https://flamecomics.xyz",
+      "preset": "nextjs_json",
+      "url": "sources/flamecomics.yaml",
+      "sha256": "eb947b684ab9184a6a99f336e23c07075e0210c5d18f2a2ccad8a36409ec1336"
+    },
+    {
+      "id": "genztoons",
+      "name": "Genz Toon",
+      "version": "1.0.0",
+      "language": "en",
+      "nsfw": false,
+      "base_url": "https://genztoons.net",
+      "preset": "generic_html",
+      "url": "sources/genztoons.yaml",
+      "sha256": "6c1752f75c48767b3214149834dc4b6c87f1ecf3c5b543b3b4a045fcf6409c5c"
+    },
+    {
+      "id": "manhuaplus",
+      "name": "ManhuaPlus",
+      "version": "1.0.0",
+      "language": "en",
+      "nsfw": false,
+      "base_url": "https://manhuaplus.com",
+      "preset": "madara",
+      "url": "sources/manhuaplus.yaml",
+      "sha256": "d8ebe88684daa5da18efe157fc2d041d97d37d92448a3b99ebfa64ca5100f0c2"
+    },
+    {
+      "id": "vortexscans",
+      "name": "Vortex Scans",
+      "version": "1.0.0",
+      "language": "en",
+      "nsfw": false,
+      "base_url": "https://vortexscans.org",
+      "preset": "generic_html",
+      "url": "sources/vortexscans.yaml",
+      "sha256": "d0a41af2646b3e6f7af28d88f1ae44b58346a989e399c21a7ccc690840356f73"
+    },
+    {
+      "id": "weebcentral",
+      "name": "Weeb Central",
+      "version": "1.0.0",
+      "language": "en",
+      "nsfw": false,
+      "base_url": "https://weebcentral.com",
+      "preset": "generic_html",
+      "url": "sources/weebcentral.yaml",
+      "sha256": "8f87b61952740ef06f11e17d59d0ba89ea06fae82a4032ecfc309d37b5a02ddb"
+    }
+  ]
+}

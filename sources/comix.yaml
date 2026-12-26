@@ -1,0 +1,174 @@
+schema_version: 1
+id: comix
+name: Comix
+base_url: https://comix.li
+mirrors:
+  - https://comix.st
+  - https://comix.ws
+preset: generic_json
+language: en
+nsfw: false
+rate_limit_ms: 400
+use_flaresolverr: false
+render_wait_ms: 1000
+
+search:
+  request:
+    browser_eval: |
+      (async () => {
+        const loadApi = async () => {
+          if (window.__ccApi) return window.__ccApi;
+          const mainSrc = document.querySelector('script[type="module"][src*="main"]').src;
+          const mainTxt = await (await fetch(mainSrc)).text();
+          const m = mainTxt.match(/['"](\.\/apicore-[^'"]+\.js)['"]/);
+          const apiUrl = new URL(m[1], mainSrc).href;
+          let src = await (await fetch(apiUrl)).text();
+          src = src.replace(/from\s*(['"])(\.[^'"]+)\1/g, (_, q, p) => 'from ' + q + new URL(p, apiUrl).href + q);
+          const names = [...new Set([...src.matchAll(/\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)/g)].map(x => x[1]))];
+          const probe = ';export function __ccFind(){const c=[];' + names.map(n => 'try{c.push(' + n + ')}catch{}').join('') + 'return c.find(v=>v&&typeof v.get==="function"&&v.interceptors?.request?.handlers?.length&&v.interceptors?.response?.handlers?.length);}';
+          const blobUrl = URL.createObjectURL(new Blob([src + probe], { type: 'text/javascript' }));
+          try {
+            const mod = await import(blobUrl);
+            const client = mod.__ccFind();
+            if (!client) throw new Error('api client not found');
+            return (window.__ccApi = client);
+          } finally {
+            URL.revokeObjectURL(blobUrl);
+          }
+        };
+        const api = await loadApi();
+        const res = await api.get('/manga', { params: { keyword: {{query_js}}, 'order[relevance]': 'desc', page: 1 } });
+        const raw = res?.data?.result?.items || res?.data?.items || res?.data || [];
+        const items = raw.map(m => ({
+          title: m.title || '',
+          url: m.url || ('/title/' + (m.hid || m.hash_id || m.id)),
+          cover: m.poster?.medium || m.poster?.small || m.poster?.large || ''
+        }));
+        return JSON.stringify({ items });
+      })()
+  mode: json
+  list_json_path: items
+  title:
+    json_path: title
+  url:
+    json_path: url
+    filters:
+      - name: url_resolve
+  cover:
+    json_path: cover
+    filters:
+      - name: url_resolve
+
+chapters:
+  request:
+    browser_eval: |
+      (async () => {
+        const loadApi = async () => {
+          if (window.__ccApi) return window.__ccApi;
+          const mainSrc = document.querySelector('script[type="module"][src*="main"]').src;
+          const mainTxt = await (await fetch(mainSrc)).text();
+          const m = mainTxt.match(/['"](\.\/apicore-[^'"]+\.js)['"]/);
+          const apiUrl = new URL(m[1], mainSrc).href;
+          let src = await (await fetch(apiUrl)).text();
+          src = src.replace(/from\s*(['"])(\.[^'"]+)\1/g, (_, q, p) => 'from ' + q + new URL(p, apiUrl).href + q);
+          const names = [...new Set([...src.matchAll(/\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)/g)].map(x => x[1]))];
+          const probe = ';export function __ccFind(){const c=[];' + names.map(n => 'try{c.push(' + n + ')}catch{}').join('') + 'return c.find(v=>v&&typeof v.get==="function"&&v.interceptors?.request?.handlers?.length&&v.interceptors?.response?.handlers?.length);}';
+          const blobUrl = URL.createObjectURL(new Blob([src + probe], { type: 'text/javascript' }));
+          try {
+            const mod = await import(blobUrl);
+            const client = mod.__ccFind();
+            if (!client) throw new Error('api client not found');
+            return (window.__ccApi = client);
+          } finally {
+            URL.revokeObjectURL(blobUrl);
+          }
+        };
+        const api = await loadApi();
+        const sUrl = {{series_url_js}};
+        const seg = (sUrl.split('/title/')[1] || '').split('/')[0].split('?')[0];
+        const key = seg.split('-')[0];
+        const target = {{chapter_js}};
+        const params = { limit: 100, page: 1, 'order[number]': 'desc' };
+        if (target) params.number = target;
+        const res = await api.get('/manga/' + key + '/chapters', { params });
+        const raw = res?.data?.result?.items || res?.data?.items || res?.data || [];
+        const items = raw.map(ch => {
+          const isOfficial = Boolean(ch.isOfficial || ch.is_official) || ch.group?.id === 10702 || ch.scanlation_group?.id === 10702;
+          const groupName = ch.group?.name || ch.scanlation_group?.name || (isOfficial ? 'Official' : '');
+          const cid = ch.id || ch.chapter_id;
+          return {
+            number: String(ch.number ?? ''),
+            volume: ch.volume ? String(ch.volume) : '',
+            title: ch.name || ch.title || '',
+            url: ch.url || ('/chapters/' + cid),
+            group: groupName,
+            is_official: isOfficial,
+            language: ch.language || 'en'
+          };
+        });
+        return JSON.stringify({ items });
+      })()
+  mode: json
+  list_json_path: items
+  number:
+    json_path: number
+    filters:
+      - name: parse_chapter_number
+  volume:
+    json_path: volume
+  title:
+    json_path: title
+  url:
+    json_path: url
+    filters:
+      - name: url_resolve
+  group:
+    json_path: group
+  is_official_json_path: is_official
+  language:
+    json_path: language
+
+pages:
+  request:
+    browser_eval: |
+      (async () => {
+        const loadApi = async () => {
+          if (window.__ccApi) return window.__ccApi;
+          const mainSrc = document.querySelector('script[type="module"][src*="main"]').src;
+          const mainTxt = await (await fetch(mainSrc)).text();
+          const m = mainTxt.match(/['"](\.\/apicore-[^'"]+\.js)['"]/);
+          const apiUrl = new URL(m[1], mainSrc).href;
+          let src = await (await fetch(apiUrl)).text();
+          src = src.replace(/from\s*(['"])(\.[^'"]+)\1/g, (_, q, p) => 'from ' + q + new URL(p, apiUrl).href + q);
+          const names = [...new Set([...src.matchAll(/\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)/g)].map(x => x[1]))];
+          const probe = ';export function __ccFind(){const c=[];' + names.map(n => 'try{c.push(' + n + ')}catch{}').join('') + 'return c.find(v=>v&&typeof v.get==="function"&&v.interceptors?.request?.handlers?.length&&v.interceptors?.response?.handlers?.length);}';
+          const blobUrl = URL.createObjectURL(new Blob([src + probe], { type: 'text/javascript' }));
+          try {
+            const mod = await import(blobUrl);
+            const client = mod.__ccFind();
+            if (!client) throw new Error('api client not found');
+            return (window.__ccApi = client);
+          } finally {
+            URL.revokeObjectURL(blobUrl);
+          }
+        };
+        const api = await loadApi();
+        const cUrl = {{chapter_url_js}};
+        const tail = cUrl.split('/').pop().split('?')[0];
+        const cid = tail.split('-')[0];
+        const res = await api.get('/chapters/' + cid);
+        const data = res?.data?.result || res?.data || {};
+        const images = data.pages?.items || data.images || [];
+        const base = (data.pages?.base_url || '').replace(/\/$/, '');
+        const urls = images.map(img => {
+          const u = typeof img === 'string' ? img : (img.url || img.src || '');
+          if (!u) return '';
+          if (u.startsWith('http')) return u;
+          return base ? base + '/' + u.replace(/^\/+/, '') : u;
+        }).filter(Boolean);
+        return JSON.stringify({ pages: urls });
+      })()
+  mode: json
+  list_json_path: pages
+  image_headers:
+    Referer: "{{base_url}}/"

@@ -1,0 +1,60 @@
+schema_version: 1
+id: demonicscans
+name: Demonic Scans
+base_url: https://demonicscans.org
+preset: generic_html
+language: en
+nsfw: false
+rate_limit_ms: 800
+use_flaresolverr: false
+
+search:
+  request:
+    method: GET
+    path: "/search.php?manga={{query}}"
+  mode: html
+  list_selector: "a[href^='/manga/']"
+  title:
+    selector: "div.seach-right > div:first-child"
+    filters:
+      - name: trim
+  url:
+    attr: href
+    filters:
+      - name: url_resolve
+  cover:
+    selector: "img"
+    attr: src
+    filters:
+      - name: url_resolve
+
+chapters:
+  request:
+    method: GET
+    path: "{{series_url}}"
+  mode: html
+  list_selector: "#chapters-list li a.chplinks"
+  number:
+    regex: 'Chapter\s+(\d+(?:\.\d+)?)'
+    filters:
+      - name: trim
+      - name: parse_chapter_number
+  url:
+    attr: href
+    filters:
+      - name: url_resolve
+  released_at:
+    selector: "span"
+    filters:
+      - name: trim
+      - name: parse_date
+
+pages:
+  request:
+    method: GET
+    path: "{{chapter_url}}"
+  mode: html
+  image_selector: "img.imgholder"
+  image_attr: src
+  image_headers:
+    Referer: "https://demonicscans.org/"

@@ -1,0 +1,16 @@
+schema_version: 1
+id: manhuaplus
+name: ManhuaPlus
+base_url: https://manhuaplus.com
+preset: madara
+language: en
+nsfw: false
+rate_limit_ms: 800
+use_flaresolverr: false
+
+pages:
+  image_selector: ".reading-content img"
+  image_attr: data-src
+  image_fallback_attr: src
+  image_headers:
+    Referer: "https://manhuaplus.com/"
