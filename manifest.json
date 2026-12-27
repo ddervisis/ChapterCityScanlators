@@ -21,7 +21,7 @@
       "base_url": "https://comix.li",
       "preset": "generic_json",
       "url": "sources/comix.yaml",
-      "sha256": "976fbe78fbe66939e7ac26a9b0de958da6a5c671a712ae74fbb9fe54832e547b"
+      "sha256": "53411031029737fa499050c1c1e486a48ddb0b74dca004071729dfc29667952e"
     },
     {
       "id": "demonicscans",

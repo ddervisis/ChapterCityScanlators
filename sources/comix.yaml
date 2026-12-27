@@ -18,7 +18,9 @@ search:
       (async () => {
         const loadApi = async () => {
           if (window.__ccApi) return window.__ccApi;
-          const mainSrc = document.querySelector('script[type="module"][src*="main"]').src;
+          const mainEl = document.querySelector('script[type="module"][src*="main"]');
+          if (!mainEl) throw new Error('Blocked by Cloudflare challenge ("' + (document.title || 'unknown page') + '")');
+          const mainSrc = mainEl.src;
           const mainTxt = await (await fetch(mainSrc)).text();
           const m = mainTxt.match(/['"](\.\/apicore-[^'"]+\.js)['"]/);
           const apiUrl = new URL(m[1], mainSrc).href;
@@ -31,6 +33,9 @@ search:
             const mod = await import(blobUrl);
             const client = mod.__ccFind();
             if (!client) throw new Error('api client not found');
+            for (const h of client.interceptors.response.handlers) {
+              if (h) h.rejected = (e) => Promise.reject(e);
+            }
             return (window.__ccApi = client);
           } finally {
             URL.revokeObjectURL(blobUrl);
@@ -65,7 +70,9 @@ chapters:
       (async () => {
         const loadApi = async () => {
           if (window.__ccApi) return window.__ccApi;
-          const mainSrc = document.querySelector('script[type="module"][src*="main"]').src;
+          const mainEl = document.querySelector('script[type="module"][src*="main"]');
+          if (!mainEl) throw new Error('Blocked by Cloudflare challenge ("' + (document.title || 'unknown page') + '")');
+          const mainSrc = mainEl.src;
           const mainTxt = await (await fetch(mainSrc)).text();
           const m = mainTxt.match(/['"](\.\/apicore-[^'"]+\.js)['"]/);
           const apiUrl = new URL(m[1], mainSrc).href;
@@ -78,6 +85,9 @@ chapters:
             const mod = await import(blobUrl);
             const client = mod.__ccFind();
             if (!client) throw new Error('api client not found');
+            for (const h of client.interceptors.response.handlers) {
+              if (h) h.rejected = (e) => Promise.reject(e);
+            }
             return (window.__ccApi = client);
           } finally {
             URL.revokeObjectURL(blobUrl);
@@ -88,15 +98,51 @@ chapters:
         const seg = (sUrl.split('/title/')[1] || '').split('/')[0].split('?')[0];
         const key = seg.split('-')[0];
         const target = {{chapter_js}};
-        const params = { limit: 100, page: 1, 'order[number]': 'desc' };
-        if (target) params.number = target;
-        const res = await api.get('/manga/' + key + '/chapters', { params });
-        const raw = res?.data?.result?.items || res?.data?.items || res?.data || [];
-        const items = raw.map(ch => {
+        const started = Date.now();
+        const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+        const fetchPage = async (page) => {
+          const params = { limit: 100, page, 'order[number]': 'desc' };
+          if (target) params.number = target;
+          try {
+            const res = await api.get('/manga/' + key + '/chapters', { params, timeout: 8000 });
+            const result = res?.data?.result || res?.data || {};
+            const items = result.items || (Array.isArray(result) ? result : []);
+            const lastPage = Number(result.pagination?.last_page || result.last_page || 0);
+            return { items, lastPage };
+          } catch (e) {
+            if (e?.response?.status === 403 && e?.response?.data?.error === 'captcha_required') {
+              throw new Error('Upstream WAF captcha cooldown (HTTP 403) — try again in a few minutes');
+            }
+            throw e;
+          }
+        };
+        const first = await fetchPage(1);
+        const raw = [...first.items];
+        if (!target && first.items.length >= 100) {
+          const maxPages = first.lastPage > 1 ? Math.min(first.lastPage, 25) : 25;
+          const deadline = started + 25000;
+          for (let p = 2; p <= maxPages && Date.now() < deadline; p++) {
+            await sleep(350);
+            try {
+              const pg = await fetchPage(p);
+              if (!pg.items.length) break;
+              raw.push(...pg.items);
+              if (pg.items.length < 100) break;
+            } catch {
+              break;
+            }
+          }
+        }
+        const seen = new Set();
+        const items = [];
+        for (const ch of raw) {
+          const cid = ch.id || ch.chapter_id;
+          const dedupKey = cid ? String(cid) : (String(ch.number ?? '') + ':' + (ch.group?.id || ch.scanlation_group?.id || ch.url || ''));
+          if (seen.has(dedupKey)) continue;
+          seen.add(dedupKey);
           const isOfficial = Boolean(ch.isOfficial || ch.is_official) || ch.group?.id === 10702 || ch.scanlation_group?.id === 10702;
           const groupName = ch.group?.name || ch.scanlation_group?.name || (isOfficial ? 'Official' : '');
-          const cid = ch.id || ch.chapter_id;
-          return {
+          items.push({
             number: String(ch.number ?? ''),
             volume: ch.volume ? String(ch.volume) : '',
             title: ch.name || ch.title || '',
@@ -105,8 +151,8 @@ chapters:
             group: groupName,
             is_official: isOfficial,
             language: ch.language || 'en'
-          };
-        });
+          });
+        }
         return JSON.stringify({ items });
       })()
   mode: json
@@ -139,7 +185,9 @@ pages:
       (async () => {
         const loadApi = async () => {
           if (window.__ccApi) return window.__ccApi;
-          const mainSrc = document.querySelector('script[type="module"][src*="main"]').src;
+          const mainEl = document.querySelector('script[type="module"][src*="main"]');
+          if (!mainEl) throw new Error('Blocked by Cloudflare challenge ("' + (document.title || 'unknown page') + '")');
+          const mainSrc = mainEl.src;
           const mainTxt = await (await fetch(mainSrc)).text();
           const m = mainTxt.match(/['"](\.\/apicore-[^'"]+\.js)['"]/);
           const apiUrl = new URL(m[1], mainSrc).href;
@@ -152,6 +200,9 @@ pages:
             const mod = await import(blobUrl);
             const client = mod.__ccFind();
             if (!client) throw new Error('api client not found');
+            for (const h of client.interceptors.response.handlers) {
+              if (h) h.rejected = (e) => Promise.reject(e);
+            }
             return (window.__ccApi = client);
           } finally {
             URL.revokeObjectURL(blobUrl);
