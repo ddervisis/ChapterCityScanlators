@@ -4,13 +4,13 @@
     {
       "id": "asurascans",
       "name": "Asura Scans",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "language": "en",
       "nsfw": false,
       "base_url": "https://asurascans.com",
       "preset": "generic_html",
       "url": "sources/asurascans.yaml",
-      "sha256": "6fb0ef10e41a03f8f51ce044bcf6dcc8d0eb4625f1cb938246649ee9095c275f"
+      "sha256": "6be560e5e9e5d35e2e9841e5b7267b361f0e7fb3a5cf8d6049e1023f546f7b82"
     },
     {
       "id": "comix",
@@ -70,24 +70,24 @@
     {
       "id": "vortexscans",
       "name": "Vortex Scans",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "language": "en",
       "nsfw": false,
       "base_url": "https://vortexscans.org",
       "preset": "generic_html",
       "url": "sources/vortexscans.yaml",
-      "sha256": "d0a41af2646b3e6f7af28d88f1ae44b58346a989e399c21a7ccc690840356f73"
+      "sha256": "be09a645af1436b1d0a6899f5602426d65b5c335a395e74c9870bacd1f5b7328"
     },
     {
       "id": "weebcentral",
       "name": "Weeb Central",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "language": "en",
       "nsfw": false,
       "base_url": "https://weebcentral.com",
       "preset": "generic_html",
       "url": "sources/weebcentral.yaml",
-      "sha256": "8f87b61952740ef06f11e17d59d0ba89ea06fae82a4032ecfc309d37b5a02ddb"
+      "sha256": "d8482efc87b5fb9103d86b282f7e37ca8c5a18e80aaf3969d1e8bba52fe1a026"
     }
   ]
 }

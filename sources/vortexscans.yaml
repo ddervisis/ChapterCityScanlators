@@ -11,7 +11,7 @@ use_flaresolverr: false
 search:
   request:
     method: GET
-    path: "https://api.vortexscans.org/api/query?searchTerm={{query}}&perPage=20"
+    path: "https://api.vortexscans.org/api/query?searchTerm={{query_normalized}}&perPage=20"
   mode: json
   list_json_path: "posts"
   title:

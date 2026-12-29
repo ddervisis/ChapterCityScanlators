@@ -11,7 +11,7 @@ use_flaresolverr: false
 search:
   request:
     method: GET
-    path: "/search/data?text={{query}}&display_mode=Full+Display"
+    path: "/search/data?text={{query_normalized}}&display_mode=Full+Display"
   mode: html
   list_selector: "article.bg-base-300"
   title:

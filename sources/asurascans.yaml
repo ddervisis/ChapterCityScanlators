@@ -15,7 +15,7 @@ headers:
 search:
   request:
     method: GET
-    path: "/browse?search={{query}}"
+    path: "/browse?search={{query_normalized}}"
   mode: html
   list_selector: "div.series-card"
   title:
